@@ -13,4 +13,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test --test-name-pattern="does not copy arbitrary" tests/public-snapshot.test.js
+      - run: node --test tests/public-snapshot.test.js

@@ -133,3 +133,22 @@ test('a frozen status.json exported later is never current, nor is a window whos
   const later = toPublicSnapshot({ ...sampleStatus(), generatedAt: '2026-11-04T05:59:00Z' }, { now: new Date('2026-11-04T06:00:00Z') });
   assert.equal(later.providers.claude.windows[0].current, false);
 });
+
+test('the committed status.json is a public snapshot with no fields the projector would drop', () => {
+  const page = JSON.parse(readFileSync(join(ROOT, 'status.json'), 'utf8'));
+  assert.equal(page.publicSnapshotSchema, PUBLIC_SNAPSHOT_SCHEMA);
+  const ref = toPublicSnapshot(sampleStatus(), { now: NOW });
+  const refProvider = ref.providers.claude;
+  const allowed = {
+    top: new Set(Object.keys(ref)),
+    provider: new Set(Object.keys(refProvider)),
+    window: new Set(refProvider.windows.flatMap((w) => Object.keys(w))),
+  };
+  const extra = (obj, set) => Object.keys(obj).filter((k) => !set.has(k));
+  assert.deepEqual(extra(page, allowed.top), []);
+  for (const [id, p] of Object.entries(page.providers)) {
+    assert.ok(Object.hasOwn(ref.providers, id), `unknown provider ${id}`);
+    assert.deepEqual(extra(p, allowed.provider), [], id);
+    for (const w of p.windows) assert.deepEqual(extra(w, allowed.window), [], `${id} window`);
+  }
+});
