@@ -1,0 +1,4 @@
+# The exporter writes here by default (scripts/export-public-snapshot.mjs).
+build/
+# Real collector output is private; never commit it to this public repo.
+data/
